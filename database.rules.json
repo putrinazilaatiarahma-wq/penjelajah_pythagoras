@@ -1,0 +1,65 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "teachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        "rooms": {
+          "$roomId": {
+            ".validate": "newData.hasChildren(['className', 'teacherName', 'status', 'createdAt'])"
+          }
+        }
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && data.child('info/teacherUid').val() === auth.uid",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((!data.exists() && newData.child('info/teacherUid').val() === auth.uid && newData.hasChildren(['info', 'game'])) || (data.exists() && data.child('info/teacherUid').val() === auth.uid && !newData.exists()))",
+        "info": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((!data.exists() && newData.child('teacherUid').val() === auth.uid) || (data.exists() && data.child('teacherUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['className', 'teacherName', 'teacherUid', 'createdAt'])"
+        },
+        "game": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('rooms').child($roomId).child('info/teacherUid').val() === auth.uid"
+        },
+        "players": {
+          ".read": "auth != null",
+          "$playerId": {
+            ".write": "auth != null && ((auth.uid === $playerId && !data.exists() && root.child('rooms').child($roomId).child('game/status').val() === 'waiting' && newData.child('score').val() === 0 && newData.child('correct').val() === 0 && newData.child('answered').val() === 0 && newData.child('finished').val() === false && newData.child('name').isString() && newData.child('className').isString()) || root.child('rooms').child($roomId).child('info/teacherUid').val() === auth.uid)",
+            "online": {
+              ".write": "auth != null && auth.uid === $playerId && root.child('rooms').child($roomId).child('players').child($playerId).exists()"
+            },
+            "lastActiveAt": {
+              ".write": "auth != null && auth.uid === $playerId && root.child('rooms').child($roomId).child('players').child($playerId).exists()"
+            },
+            "pos": {
+              ".write": "auth != null && auth.uid === $playerId && root.child('rooms').child($roomId).child('players').child($playerId).exists()"
+            },
+            "avatarColor": {
+              ".write": "auth != null && auth.uid === $playerId && root.child('rooms').child($roomId).child('players').child($playerId).exists() && root.child('rooms').child($roomId).child('game/status').val() === 'waiting' && newData.isString()"
+            },
+            "avatarHat": {
+              ".write": "auth != null && auth.uid === $playerId && root.child('rooms').child($roomId).child('players').child($playerId).exists() && root.child('rooms').child($roomId).child('game/status').val() === 'waiting' && newData.isString()"
+            },
+            "arrivals": {
+              "$qIdx": {
+                ".write": "auth != null && auth.uid === $playerId && !data.exists() && root.child('rooms').child($roomId).child('players').child($playerId).exists() && newData.isNumber()"
+              }
+            }
+          }
+        },
+        "answers": {
+          ".read": "auth != null && root.child('rooms').child($roomId).child('info/teacherUid').val() === auth.uid",
+          "$playerId": {
+            ".read": "auth != null && (auth.uid === $playerId || root.child('rooms').child($roomId).child('info/teacherUid').val() === auth.uid)",
+            ".write": false
+          }
+        }
+      }
+    }
+  }
+}

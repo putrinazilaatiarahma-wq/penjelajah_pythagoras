@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #081024;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.16) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 45% at 85% 20%, rgba(255, 209, 102, 0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0d1a3d 0%, #091229 55%, #060b1a 100%);
+    background-attachment: fixed;
+    color: #f4f7ff;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #ffd166;
+    outline-offset: 2px;
+  }
+}
+
+.blueprint-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(159, 194, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(159, 194, 255, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-certificate {
+    display: block !important;
+    position: static !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
